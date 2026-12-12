@@ -1,0 +1,30 @@
+menu "RoomNode configuration"
+
+config ROOM_NODE_ID
+    string "Node ID"
+    default "room-01"
+    help
+        Stable MQTT node identifier. Use room-01, room-02, or room-03.
+
+config ROOM_NODE_ROOM_NAME
+    string "Room name"
+    default "room-01"
+
+config ROOM_NODE_WIFI_SSID
+    string "Wi-Fi SSID"
+    default ""
+
+config ROOM_NODE_WIFI_PASSWORD
+    string "Wi-Fi password"
+    default ""
+
+config ROOM_NODE_MQTT_URI
+    string "MQTT broker URI"
+    default "mqtt://192.168.4.1:1883"
+
+config ROOM_NODE_TELEMETRY_PERIOD_MS
+    int "Telemetry period (ms)"
+    range 1000 3600000
+    default 5000
+
+endmenu

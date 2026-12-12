@@ -1,0 +1,16 @@
+[Unit]
+Description=Room-service MQTT gateway
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/opt/room-service/Gateway
+EnvironmentFile=/opt/room-service/Gateway/.env
+ExecStart=/opt/room-service/Gateway/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

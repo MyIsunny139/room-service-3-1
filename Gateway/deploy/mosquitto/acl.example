@@ -1,0 +1,38 @@
+# Create matching credentials with mosquitto_passwd before enabling this ACL.
+
+user gateway
+topic read home/v1/nodes/+/heartbeat
+topic read home/v1/nodes/+/telemetry
+topic read home/v1/nodes/+/availability
+topic read home/v1/nodes/+/state
+topic read home/v1/nodes/+/events
+topic read home/v1/nodes/+/acks
+topic write home/v1/nodes/+/commands
+topic write home/v1/gateway/availability
+
+user room-01
+topic write home/v1/nodes/room-01/heartbeat
+topic write home/v1/nodes/room-01/telemetry
+topic write home/v1/nodes/room-01/availability
+topic write home/v1/nodes/room-01/state
+topic write home/v1/nodes/room-01/events
+topic write home/v1/nodes/room-01/acks
+topic read home/v1/nodes/room-01/commands
+
+user room-02
+topic write home/v1/nodes/room-02/heartbeat
+topic write home/v1/nodes/room-02/telemetry
+topic write home/v1/nodes/room-02/availability
+topic write home/v1/nodes/room-02/state
+topic write home/v1/nodes/room-02/events
+topic write home/v1/nodes/room-02/acks
+topic read home/v1/nodes/room-02/commands
+
+user room-03
+topic write home/v1/nodes/room-03/heartbeat
+topic write home/v1/nodes/room-03/telemetry
+topic write home/v1/nodes/room-03/availability
+topic write home/v1/nodes/room-03/state
+topic write home/v1/nodes/room-03/events
+topic write home/v1/nodes/room-03/acks
+topic read home/v1/nodes/room-03/commands
