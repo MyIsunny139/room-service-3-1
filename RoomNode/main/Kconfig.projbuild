@@ -22,9 +22,53 @@ config ROOM_NODE_MQTT_URI
     string "MQTT broker URI"
     default "mqtt://192.168.4.1:1883"
 
+config ROOM_NODE_MQTT_USERNAME
+    string "MQTT username"
+    default ""
+    help
+        Leave empty only when the broker allows anonymous access.
+
+config ROOM_NODE_MQTT_PASSWORD
+    string "MQTT password"
+    default ""
+    help
+        Do not commit real credentials to source control.
+
 config ROOM_NODE_TELEMETRY_PERIOD_MS
     int "Telemetry period (ms)"
     range 1000 3600000
     default 5000
+
+config ROOM_NODE_HEARTBEAT_PERIOD_MS
+    int "Heartbeat period (ms)"
+    range 1000 3600000
+    default 10000
+
+config ROOM_NODE_DHT11_ENABLED
+    bool "Enable DHT11 temperature/humidity sensor"
+    default y
+
+config ROOM_NODE_DHT11_GPIO
+    int "DHT11 data GPIO"
+    range 0 21
+    default 4
+    depends on ROOM_NODE_DHT11_ENABLED
+    help
+        GPIO connected to the DHT11 DATA pin. Add a 4.7 to 10 kOhm pull-up
+        resistor to the sensor supply. Confirm the GPIO against the wiring.
+
+config ROOM_NODE_DHT11_INTERNAL_PULLUP
+    bool "Enable internal GPIO pull-up for DHT11"
+    default n
+    depends on ROOM_NODE_DHT11_ENABLED
+    help
+        The DHT11 driver documentation recommends an external 4.7 to 10 kOhm
+        pull-up. Use this only as a fallback for short breadboard wiring.
+
+config ROOM_NODE_DHT11_READ_RETRIES
+    int "DHT11 read retries"
+    range 1 5
+    default 3
+    depends on ROOM_NODE_DHT11_ENABLED
 
 endmenu

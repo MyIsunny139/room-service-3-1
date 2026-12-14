@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb"><title>房间环境监控</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#172033;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}
+    header{background:#14213d;color:white;padding:22px max(20px,calc((100vw - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font-size:1.35rem;margin:0}header p{color:#c8d3e5;margin:5px 0 0;font-size:.9rem}
+    main{max-width:1100px;margin:auto;padding:22px 18px 40px}.toolbar{display:flex;justify-content:space-between;color:#58657a;font-size:.9rem;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}
+    .card,.alarms{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:18px;box-shadow:0 3px 12px #1720330a}.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}h2{font-size:1.05rem;margin:0}.badge{border-radius:999px;padding:5px 10px;font-size:.78rem;font-weight:650;background:#eef2f7;color:#536176}.online{background:#dcfce7;color:#166534}.offline{background:#fee2e2;color:#991b1b}
+    .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.metric{background:#f6f8fb;border-radius:10px;padding:12px;min-height:76px}.metric span{display:block;color:#68758a;font-size:.82rem}.metric strong{display:block;margin-top:5px;font-size:1.15rem}.muted{color:#8490a2;font-size:.86rem}.alarms{margin-top:22px}.alarms h2{margin-bottom:12px}.alarm{border-top:1px solid #edf0f4;padding:11px 0;display:flex;justify-content:space-between;gap:12px;font-size:.9rem}.alarm:first-of-type{border-top:0}.alarm b{color:#b42318}footer{margin-top:14px;color:#8490a2;font-size:.8rem;text-align:right}@media(max-width:520px){header{align-items:flex-start;flex-direction:column}main{padding:16px 12px 30px}.card{padding:15px}}
+  </style>
+</head>
+<body>
+  <header><div><h1>房间环境监控</h1><p>树莓派本地网关 · 局域网实时状态</p></div><span id="mqtt" class="badge">MQTT 检查中</span></header>
+  <main><div class="toolbar"><span>房间节点</span><span id="updated">正在加载…</span></div><section id="nodes" class="grid" aria-live="polite"></section><section class="alarms"><h2>当前告警</h2><div id="alarms" class="muted">正在加载…</div></section><footer>每 10 秒自动刷新</footer></main>
+<script>
+const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const val=(v,u="")=>v===null||v===undefined?"—":`${esc(v)}${u}`;
+async function get(path){const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw Error(`HTTP ${r.status}`);return r.json()}
+function metric(label,value){return `<div class="metric"><span>${label}</span><strong>${value}</strong></div>`}
+async function refresh(){try{
+ const [health,nodes,alarms]=await Promise.all([get("/api/v1/health"),get("/api/v1/nodes"),get("/api/v1/alarms?active_only=true&limit=20")]);
+ const m=document.querySelector("#mqtt");m.textContent=health.mqtt_connected?"MQTT 已连接":"MQTT 未连接";m.className=`badge ${health.mqtt_connected?"online":"offline"}`;
+ const rows=await Promise.all(nodes.map(async node=>({node,telemetry:await get(`/api/v1/nodes/${encodeURIComponent(node.node_id)}/telemetry?limit=1`)})));
+ document.querySelector("#nodes").innerHTML=rows.length?rows.map(({node,telemetry})=>{const t=telemetry[0]||{},online=node.availability==="online",seen=node.last_seen_at?new Date(node.last_seen_at).toLocaleString():"尚无数据";return `<article class="card"><div class="card-head"><h2>${esc(node.room_name||node.node_id)}</h2><span class="badge ${online?"online":"offline"}">${online?"在线":esc(node.availability||"未知")}</span></div><div class="metrics">${metric("温度",val(t.temperature_c," °C"))}${metric("湿度",val(t.humidity_percent," %"))}${metric("光照",val(t.light," lx"))}${metric("烟雾传感器",val(t.smoke))}${metric("人体活动",t.motion_active==null?"—":t.motion_active?"检测到":"未检测到")}${metric("门状态",t.door_open==null?"—":t.door_open?"开启":"关闭")}</div><p class="muted">节点：${esc(node.node_id)} · 最近上报：${esc(seen)}</p></article>`}).join(""):`<p class="muted">还没有节点数据。确认节点已连接网关并发送 MQTT 消息。</p>`;
+ document.querySelector("#alarms").innerHTML=alarms.length?alarms.map(a=>`<div class="alarm"><span><b>${esc(a.message||a.alarm_type)}</b> · ${esc(a.node_id||"网关")}</span><time>${esc(new Date(a.started_at).toLocaleString())}</time></div>`).join(""):"暂无活动告警";
+ document.querySelector("#updated").textContent=`更新于 ${new Date().toLocaleTimeString()}`;
+}catch(error){document.querySelector("#updated").textContent=`加载失败：${error.message}`}}
+refresh();setInterval(refresh,10000);
+</script></body></html>

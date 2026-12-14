@@ -14,6 +14,7 @@ static const char *TAG = "mqtt";
 #define MQTT_PAYLOAD_SIZE 512
 
 static esp_mqtt_client_handle_t s_client;
+static bool s_connected;
 static char s_command_topic[MQTT_TOPIC_SIZE];
 static char s_ack_topic[MQTT_TOPIC_SIZE];
 static char s_availability_topic[MQTT_TOPIC_SIZE];
@@ -63,11 +64,13 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     esp_mqtt_event_handle_t event = event_data;
     switch ((esp_mqtt_event_id_t)event_id) {
     case MQTT_EVENT_CONNECTED:
+        s_connected = true;
         ESP_LOGI(TAG, "connected");
         esp_mqtt_client_subscribe(s_client, s_command_topic, 1);
         mqtt_service_publish(s_availability_topic, "online", 1, 1);
         break;
     case MQTT_EVENT_DISCONNECTED:
+        s_connected = false;
         ESP_LOGW(TAG, "disconnected; client will retry");
         break;
     case MQTT_EVENT_ERROR:
@@ -121,7 +124,9 @@ esp_err_t mqtt_service_start(const node_config_t *config)
     esp_mqtt_client_config_t mqtt_config = {
         .broker.address.uri = config->mqtt_uri,
         .network.disable_auto_reconnect = false,
+        .credentials.username = config->mqtt_username[0] == '\0' ? NULL : config->mqtt_username,
         .credentials.client_id = config->node_id,
+        .credentials.authentication.password = config->mqtt_password[0] == '\0' ? NULL : config->mqtt_password,
         .session.last_will.topic = s_availability_topic,
         .session.last_will.msg = "offline",
         .session.last_will.qos = 1,
@@ -142,3 +147,5 @@ esp_err_t mqtt_service_publish(const char *topic, const char *payload, int qos, 
     }
     return esp_mqtt_client_publish(s_client, topic, payload, 0, qos, retain) < 0 ? ESP_FAIL : ESP_OK;
 }
+
+bool mqtt_service_is_connected(void) { return s_connected; }

@@ -1,8 +1,10 @@
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 
 from .api import router
 from .config import get_settings
@@ -28,6 +30,11 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Room-service Gateway", version="0.1.0", lifespan=lifespan)
 app.include_router(router)
+
+
+@app.get("/", include_in_schema=False)
+def dashboard() -> FileResponse:
+    return FileResponse(Path(__file__).with_name("dashboard.html"), media_type="text/html")
 
 
 if __name__ == "__main__":

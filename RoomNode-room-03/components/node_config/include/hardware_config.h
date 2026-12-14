@@ -1,0 +1,15 @@
+#pragma once
+#include "driver/gpio.h"
+#define PIN_WORK_LED GPIO_NUM_12
+#define PIN_COMM_LED GPIO_NUM_13
+#define PIN_DHT11 GPIO_NUM_4
+#define PIN_MOTION GPIO_NUM_5
+#define PIN_DOOR_HALL GPIO_NUM_5
+#define PIN_WS2812 GPIO_NUM_10
+#define PIN_I2C_SDA GPIO_NUM_6
+#define PIN_I2C_SCL GPIO_NUM_7
+#define PIN_SMOKE_ADC GPIO_NUM_1
+#define PIN_ELECTROMAGNET GPIO_NUM_3
+#define PIN_RELAY_0 GPIO_NUM_0
+#define RELAY_ACTIVE_LEVEL 1
+#define WS2812_COUNT 10
